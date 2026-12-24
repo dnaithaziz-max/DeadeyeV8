@@ -1,12 +1,13 @@
+#include <stdint.h>
 #include <mod/amlmod.h>
 #include <mod/logger.h>
 #include <mod/config.h>
 #include <cleo.h>
 
-MYMODCFG(net.custom.deadeye, Deadeye 64bit, 1.0, Custom)
+MYMODCFGNAME(net.custom.deadeye, Deadeye 64bit, 1.0, Custom, Deadeye)
 
 BEGIN_DEPLIST()
-    ADD_DEPENDENCY_VER(net.rusjj.aml, 1.0.2.1)
+    ADD_DEPENDENCY(net.rusjj.aml)
 END_DEPLIST()
 
 static cleo_ifs_t* cleo = nullptr;
@@ -20,29 +21,30 @@ static int   gHudWidgetID = 37;
 
 static void LoadDeadeyeConfig()
 {
-    ConfigEntry* pSlowMo = cfg->Bind("SlowMoSpeed", 0.25f, "Settings");
-    gSlowMoSpeed = pSlowMo->GetFloat();
+    gSlowMoSpeed = cfg->GetFloat("SlowMoSpeed", 0.25f, "Settings");
     if (gSlowMoSpeed < 0.10f) gSlowMoSpeed = 0.10f;
     if (gSlowMoSpeed > 0.80f) gSlowMoSpeed = 0.80f;
-    pSlowMo->SetFloat(gSlowMoSpeed);
+    cfg->SetFloat("SlowMoSpeed", gSlowMoSpeed, "Settings");
 
-    ConfigEntry* pMaxTargets = cfg->Bind("MaxTargets", 4, "Settings");
-    pMaxTargets->Clamp(1, 4);
-    gMaxTargets = pMaxTargets->GetInt();
+    gMaxTargets = cfg->GetInt("MaxTargets", 4, "Settings");
+    if (gMaxTargets < 1) gMaxTargets = 1;
+    if (gMaxTargets > 4) gMaxTargets = 4;
+    cfg->SetInt("MaxTargets", gMaxTargets, "Settings");
 
-    ConfigEntry* pDuration = cfg->Bind("DurationSeconds", 5, "Settings");
-    pDuration->Clamp(1, 15);
-    int durationSec = pDuration->GetInt();
+    int durationSec = cfg->GetInt("DurationSeconds", 5, "Settings");
+    if (durationSec < 1) durationSec = 1;
+    if (durationSec > 15) durationSec = 15;
+    cfg->SetInt("DurationSeconds", durationSec, "Settings");
 
-    ConfigEntry* pRadius = cfg->Bind("ScanRadius", 55.0f, "Settings");
-    gScanRadius = pRadius->GetFloat();
+    gScanRadius = cfg->GetFloat("ScanRadius", 55.0f, "Settings");
     if (gScanRadius < 15.0f) gScanRadius = 15.0f;
     if (gScanRadius > 120.0f) gScanRadius = 120.0f;
-    pRadius->SetFloat(gScanRadius);
+    cfg->SetFloat("ScanRadius", gScanRadius, "Settings");
 
-    ConfigEntry* pWidget = cfg->Bind("HudWidgetID", 37, "Settings");
-    pWidget->Clamp(1, 200);
-    gHudWidgetID = pWidget->GetInt();
+    gHudWidgetID = cfg->GetInt("HudWidgetID", 37, "Settings");
+    if (gHudWidgetID < 1) gHudWidgetID = 1;
+    if (gHudWidgetID > 200) gHudWidgetID = 200;
+    cfg->SetInt("HudWidgetID", gHudWidgetID, "Settings");
 
     cfg->Save();
 
