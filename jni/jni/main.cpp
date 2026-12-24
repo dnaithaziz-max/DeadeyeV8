@@ -25,29 +25,24 @@ static void LoadDeadeyeConfig()
     if (gSlowMoSpeed < 0.10f) gSlowMoSpeed = 0.10f;
     if (gSlowMoSpeed > 0.80f) gSlowMoSpeed = 0.80f;
     pSlowMo->SetFloat(gSlowMoSpeed);
-    delete pSlowMo;
 
     ConfigEntry* pMaxTargets = cfg->Bind("MaxTargets", 4, "Settings");
     pMaxTargets->Clamp(1, 4);
     gMaxTargets = pMaxTargets->GetInt();
-    delete pMaxTargets;
 
     ConfigEntry* pDuration = cfg->Bind("DurationSeconds", 5, "Settings");
     pDuration->Clamp(1, 15);
     int durationSec = pDuration->GetInt();
-    delete pDuration;
 
     ConfigEntry* pRadius = cfg->Bind("ScanRadius", 55.0f, "Settings");
     gScanRadius = pRadius->GetFloat();
     if (gScanRadius < 15.0f) gScanRadius = 15.0f;
     if (gScanRadius > 120.0f) gScanRadius = 120.0f;
     pRadius->SetFloat(gScanRadius);
-    delete pRadius;
 
     ConfigEntry* pWidget = cfg->Bind("HudWidgetID", 37, "Settings");
     pWidget->Clamp(1, 200);
     gHudWidgetID = pWidget->GetInt();
-    delete pWidget;
 
     cfg->Save();
 
