@@ -1,0 +1,39 @@
+name: Build Deadeye 64-bit AML Plugin
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download AML and CLEO SDK headers
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh repo clone RusJJ/AndroidModLoader -- --depth 1
+          gh repo clone AndroidModLoader/GTA_CLEOMod -- --depth 1
+          mkdir -p jni/include
+          cp -r AndroidModLoader/include/* jni/include/
+          cp GTA_CLEOMod/cleo.h jni/include/cleo.h
+
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r25c
+          local-cache: true
+
+      - name: Compile libDeadeye.so (arm64-v8a)
+        run: |
+          ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=jni/Android.mk NDK_APPLICATION_MK=jni/Application.mk
+
+      - name: Upload compiled .so artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Deadeye-64bit-AML
+          path: libs/arm64-v8a/libDeadeye.so
